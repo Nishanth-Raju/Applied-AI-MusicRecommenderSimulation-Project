@@ -1,0 +1,80 @@
+2026-04-26 22:40:09,258 [INFO] __main__: VibeFinder 1.0 starting up.
+2026-04-26 22:40:09,259 [INFO] __main__: Loaded 20 songs from data/songs.csv
+2026-04-26 22:40:09,259 [INFO] src.guardrails: Confidence score 0.83 for profile genre=pop mood=happy energy=0.9 | genre 'pop' found (3 songs); mood 'happy' found (5 songs); 9/20 songs within energy +/-0.2
+2026-04-26 22:40:09,259 [INFO] __main__: Running recommendations for profile: High-Energy Pop Fan
+2026-04-26 22:40:09,259 [INFO] __main__: Completed profile: High-Energy Pop Fan | top result: Golden Hour (score 3.98)
+2026-04-26 22:40:09,259 [INFO] src.guardrails: Confidence score 0.83 for profile genre=lofi mood=chill energy=0.35 | genre 'lofi' found (4 songs); mood 'chill' found (4 songs); 9/20 songs within energy +/-0.2
+2026-04-26 22:40:09,259 [INFO] __main__: Running recommendations for profile: Chill Lofi Listener
+2026-04-26 22:40:09,260 [INFO] __main__: Completed profile: Chill Lofi Listener | top result: Library Rain (score 4.00)
+2026-04-26 22:40:09,260 [INFO] src.guardrails: Confidence score 0.82 for profile genre=rock mood=intense energy=0.92 | genre 'rock' found (2 songs); mood 'intense' found (4 songs); 8/20 songs within energy +/-0.2
+2026-04-26 22:40:09,260 [INFO] __main__: Running recommendations for profile: Deep Rock
+2026-04-26 22:40:09,260 [INFO] __main__: Completed profile: Deep Rock | top result: Storm Runner (score 3.99)
+2026-04-26 22:40:09,260 [INFO] src.guardrails: Confidence score 0.82 for profile genre=ambient mood=chill energy=0.95 | genre 'ambient' found (2 songs); mood 'chill' found (4 songs); 8/20 songs within energy +/-0.2
+2026-04-26 22:40:09,260 [INFO] __main__: Running recommendations for profile: ADVERSARIAL: High Energy + Chill Mood (conflicting)
+2026-04-26 22:40:09,260 [INFO] __main__: Completed profile: ADVERSARIAL: High Energy + Chill Mood (conflicting) | top result: Spacewalk Thoughts (score 3.33)
+2026-04-26 22:40:09,260 [WARNING] src.guardrails: Cold-start: genre 'hip-hop' has no songs in catalog.
+2026-04-26 22:40:09,260 [INFO] src.guardrails: Confidence score 0.45 for profile genre=hip-hop mood=happy energy=0.8 | genre 'hip-hop' NOT in catalog (cold-start); mood 'happy' found (5 songs); 10/20 songs within energy +/-0.2
+2026-04-26 22:40:09,260 [WARNING] __main__: Low confidence (0.45) for profile 'ADVERSARIAL: Unknown Genre (no genre bonus ever fires)' — results may be poor.
+2026-04-26 22:40:09,260 [INFO] __main__: Running recommendations for profile: ADVERSARIAL: Unknown Genre (no genre bonus ever fires)
+2026-04-26 22:40:09,260 [INFO] __main__: Completed profile: ADVERSARIAL: Unknown Genre (no genre bonus ever fires) | top result: Sunrise City (score 1.98)
+2026-04-26 22:40:09,260 [INFO] __main__: VibeFinder 1.0 finished.
+2026-04-26 22:45:28,433 [INFO] __main__: VibeFinder 1.0 starting up.
+2026-04-26 22:45:28,433 [INFO] __main__: Loaded 20 songs from data/songs.csv
+2026-04-26 22:45:28,434 [INFO] src.guardrails: Confidence score 0.83 for profile genre=pop mood=happy energy=0.9 | genre 'pop' found (3 songs); mood 'happy' found (5 songs); 9/20 songs within energy +/-0.2
+2026-04-26 22:45:28,434 [INFO] __main__: Running recommendations for profile: High-Energy Pop Fan
+2026-04-26 22:45:28,435 [INFO] __main__: Completed profile: High-Energy Pop Fan | top result: Golden Hour (score 3.98)
+2026-04-26 22:45:28,435 [INFO] src.guardrails: Confidence score 0.83 for profile genre=lofi mood=chill energy=0.35 | genre 'lofi' found (4 songs); mood 'chill' found (4 songs); 9/20 songs within energy +/-0.2
+2026-04-26 22:45:28,435 [INFO] __main__: Running recommendations for profile: Chill Lofi Listener
+2026-04-26 22:45:28,436 [INFO] __main__: Completed profile: Chill Lofi Listener | top result: Library Rain (score 4.00)
+2026-04-26 22:45:28,436 [INFO] src.guardrails: Confidence score 0.82 for profile genre=rock mood=intense energy=0.92 | genre 'rock' found (2 songs); mood 'intense' found (4 songs); 8/20 songs within energy +/-0.2
+2026-04-26 22:45:28,437 [INFO] __main__: Running recommendations for profile: Deep Rock
+2026-04-26 22:45:28,438 [INFO] __main__: Completed profile: Deep Rock | top result: Storm Runner (score 3.99)
+2026-04-26 22:45:28,438 [INFO] src.guardrails: Confidence score 0.82 for profile genre=ambient mood=chill energy=0.95 | genre 'ambient' found (2 songs); mood 'chill' found (4 songs); 8/20 songs within energy +/-0.2
+2026-04-26 22:45:28,438 [INFO] __main__: Running recommendations for profile: ADVERSARIAL: High Energy + Chill Mood (conflicting)
+2026-04-26 22:45:28,439 [INFO] __main__: Completed profile: ADVERSARIAL: High Energy + Chill Mood (conflicting) | top result: Spacewalk Thoughts (score 3.33)
+2026-04-26 22:45:28,439 [WARNING] src.guardrails: Cold-start: genre 'hip-hop' has no songs in catalog.
+2026-04-26 22:45:28,440 [INFO] src.guardrails: Confidence score 0.45 for profile genre=hip-hop mood=happy energy=0.8 | genre 'hip-hop' NOT in catalog (cold-start); mood 'happy' found (5 songs); 10/20 songs within energy +/-0.2
+2026-04-26 22:45:28,440 [WARNING] __main__: Low confidence (0.45) for profile 'ADVERSARIAL: Unknown Genre (no genre bonus ever fires)' — results may be poor.
+2026-04-26 22:45:28,440 [INFO] __main__: Running recommendations for profile: ADVERSARIAL: Unknown Genre (no genre bonus ever fires)
+2026-04-26 22:45:28,441 [INFO] __main__: Completed profile: ADVERSARIAL: Unknown Genre (no genre bonus ever fires) | top result: Sunrise City (score 1.98)
+2026-04-26 22:45:28,442 [INFO] __main__: VibeFinder 1.0 finished.
+2026-04-26 23:12:53,187 [INFO] __main__: VibeFinder 1.0 starting up.
+2026-04-26 23:12:53,188 [INFO] __main__: Loaded 20 songs from data/songs.csv
+2026-04-26 23:12:53,188 [INFO] src.guardrails: Confidence score 0.83 for profile genre=pop mood=happy energy=0.9 | genre 'pop' found (3 songs); mood 'happy' found (5 songs); 9/20 songs within energy +/-0.2
+2026-04-26 23:12:53,188 [INFO] __main__: Running recommendations for profile: High-Energy Pop Fan
+2026-04-26 23:12:53,190 [INFO] __main__: Completed profile: High-Energy Pop Fan | top result: Golden Hour (score 3.98)
+2026-04-26 23:12:53,190 [INFO] src.guardrails: Confidence score 0.83 for profile genre=lofi mood=chill energy=0.35 | genre 'lofi' found (4 songs); mood 'chill' found (4 songs); 9/20 songs within energy +/-0.2
+2026-04-26 23:12:53,190 [INFO] __main__: Running recommendations for profile: Chill Lofi Listener
+2026-04-26 23:12:53,192 [INFO] __main__: Completed profile: Chill Lofi Listener | top result: Library Rain (score 4.00)
+2026-04-26 23:12:53,192 [INFO] src.guardrails: Confidence score 0.82 for profile genre=rock mood=intense energy=0.92 | genre 'rock' found (2 songs); mood 'intense' found (4 songs); 8/20 songs within energy +/-0.2
+2026-04-26 23:12:53,192 [INFO] __main__: Running recommendations for profile: Deep Rock
+2026-04-26 23:12:53,194 [INFO] __main__: Completed profile: Deep Rock | top result: Storm Runner (score 3.99)
+2026-04-26 23:12:53,195 [INFO] src.guardrails: Confidence score 0.82 for profile genre=ambient mood=chill energy=0.95 | genre 'ambient' found (2 songs); mood 'chill' found (4 songs); 8/20 songs within energy +/-0.2
+2026-04-26 23:12:53,195 [INFO] __main__: Running recommendations for profile: ADVERSARIAL: High Energy + Chill Mood (conflicting)
+2026-04-26 23:12:53,196 [INFO] __main__: Completed profile: ADVERSARIAL: High Energy + Chill Mood (conflicting) | top result: Spacewalk Thoughts (score 3.33)
+2026-04-26 23:12:53,196 [WARNING] src.guardrails: Cold-start: genre 'hip-hop' has no songs in catalog.
+2026-04-26 23:12:53,197 [INFO] src.guardrails: Confidence score 0.45 for profile genre=hip-hop mood=happy energy=0.8 | genre 'hip-hop' NOT in catalog (cold-start); mood 'happy' found (5 songs); 10/20 songs within energy +/-0.2
+2026-04-26 23:12:53,197 [WARNING] __main__: Low confidence (0.45) for profile 'ADVERSARIAL: Unknown Genre (no genre bonus ever fires)' — results may be poor.
+2026-04-26 23:12:53,197 [INFO] __main__: Running recommendations for profile: ADVERSARIAL: Unknown Genre (no genre bonus ever fires)
+2026-04-26 23:12:53,198 [INFO] __main__: Completed profile: ADVERSARIAL: Unknown Genre (no genre bonus ever fires) | top result: Sunrise City (score 1.98)
+2026-04-26 23:12:53,199 [INFO] __main__: VibeFinder 1.0 finished.
+2026-04-26 23:16:36,272 [INFO] __main__: VibeFinder 1.0 starting up.
+2026-04-26 23:16:36,274 [INFO] __main__: Loaded 20 songs from data/songs.csv
+2026-04-26 23:16:36,274 [INFO] src.guardrails: Confidence score 0.83 for profile genre=pop mood=happy energy=0.9 | genre 'pop' found (3 songs); mood 'happy' found (5 songs); 9/20 songs within energy +/-0.2
+2026-04-26 23:16:36,274 [INFO] __main__: Running recommendations for profile: High-Energy Pop Fan
+2026-04-26 23:16:36,277 [INFO] __main__: Completed profile: High-Energy Pop Fan | top result: Golden Hour (score 3.98)
+2026-04-26 23:16:36,277 [INFO] src.guardrails: Confidence score 0.83 for profile genre=lofi mood=chill energy=0.35 | genre 'lofi' found (4 songs); mood 'chill' found (4 songs); 9/20 songs within energy +/-0.2
+2026-04-26 23:16:36,277 [INFO] __main__: Running recommendations for profile: Chill Lofi Listener
+2026-04-26 23:16:36,279 [INFO] __main__: Completed profile: Chill Lofi Listener | top result: Library Rain (score 4.00)
+2026-04-26 23:16:36,279 [INFO] src.guardrails: Confidence score 0.82 for profile genre=rock mood=intense energy=0.92 | genre 'rock' found (2 songs); mood 'intense' found (4 songs); 8/20 songs within energy +/-0.2
+2026-04-26 23:16:36,280 [INFO] __main__: Running recommendations for profile: Deep Rock
+2026-04-26 23:16:36,281 [INFO] __main__: Completed profile: Deep Rock | top result: Storm Runner (score 3.99)
+2026-04-26 23:16:36,282 [INFO] src.guardrails: Confidence score 0.82 for profile genre=ambient mood=chill energy=0.95 | genre 'ambient' found (2 songs); mood 'chill' found (4 songs); 8/20 songs within energy +/-0.2
+2026-04-26 23:16:36,282 [INFO] __main__: Running recommendations for profile: ADVERSARIAL: High Energy + Chill Mood (conflicting)
+2026-04-26 23:16:36,283 [INFO] __main__: Completed profile: ADVERSARIAL: High Energy + Chill Mood (conflicting) | top result: Spacewalk Thoughts (score 3.33)
+2026-04-26 23:16:36,283 [WARNING] src.guardrails: Cold-start: genre 'hip-hop' has no songs in catalog.
+2026-04-26 23:16:36,283 [INFO] src.guardrails: Confidence score 0.45 for profile genre=hip-hop mood=happy energy=0.8 | genre 'hip-hop' NOT in catalog (cold-start); mood 'happy' found (5 songs); 10/20 songs within energy +/-0.2
+2026-04-26 23:16:36,283 [WARNING] __main__: Low confidence (0.45) for profile 'ADVERSARIAL: Unknown Genre (no genre bonus ever fires)' — results may be poor.
+2026-04-26 23:16:36,284 [INFO] __main__: Running recommendations for profile: ADVERSARIAL: Unknown Genre (no genre bonus ever fires)
+2026-04-26 23:16:36,285 [INFO] __main__: Completed profile: ADVERSARIAL: Unknown Genre (no genre bonus ever fires) | top result: Sunrise City (score 1.98)
+2026-04-26 23:16:36,285 [INFO] __main__: VibeFinder 1.0 finished.

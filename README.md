@@ -1,8 +1,41 @@
-# Music Recommender Simulation
+# VibeFinder 1.0 — Music Recommender Simulation
+
+## Base Project
+
+This project extends **Module 3: Music Recommender Simulation** — a content-based recommender that scores every song in a small catalog against a user's stated genre, mood, and energy preferences and returns the top-ranked matches with plain-language explanations. The Module 3 version had a working scoring engine and CLI but no input validation, no confidence feedback, and only 2 unit tests.
+
+---
 
 ## Project Summary
 
-VibeFinder 1.0 is a content-based music recommender simulation built for AI110 Module 4. It scores every song in a small catalog against a user's stated preferences (genre, mood, and energy level) and returns the top-ranked matches alongside plain-language explanations of why each was chosen.
+VibeFinder 1.0 is an applied AI system built for AI110 Module 4. It takes a user preference profile (genre, mood, energy level) and returns ranked song recommendations with explanations. The Module 4 extension adds a **Reliability and Testing System**: input guardrails that catch bad preferences before they reach the recommender, confidence scoring that communicates how well the catalog can serve a given profile, structured logging throughout the pipeline, and a comprehensive automated test harness (21 unit tests + 8 end-to-end harness cases).
+
+---
+
+## Architecture Overview
+
+The system has four layers:
+
+1. **Guardrails** (`src/guardrails.py`) — validates input before anything else runs; computes a 0–1 confidence score based on genre/mood catalog coverage and energy distribution.
+2. **Recommender** (`src/recommender.py`) — scores all songs against the validated profile, ranks them, and generates explanations. Supports both an OOP API (`Recommender` class) and a functional API (`score_song` / `recommend_songs`).
+3. **Runner** (`src/main.py`) — orchestrates the pipeline, wires logging to stdout + file, and handles ValidationErrors gracefully.
+4. **Reliability Layer** (`tests/`) — unit tests (`pytest`) and an automated end-to-end test harness (`tests/test_harness.py`) that prints a structured pass/fail + confidence report.
+
+```mermaid
+flowchart LR
+    A[User Preferences\ngenre / mood / energy] --> B[validate_preferences\nsrc/guardrails.py]
+    B -->|ValidationError| E1[SKIP + log error]
+    B --> C[confidence_score\nsrc/guardrails.py]
+    C --> D[load_songs\ndata/songs.csv]
+    D --> F[score_song\nfor each song]
+    F --> G{Genre match?\nMood match?\nEnergy proximity?}
+    G --> H[total_score + reasons]
+    H --> I[recommend_songs\nsort descending]
+    I --> J[Top K Results\ntitle / score / explanation / confidence]
+    J --> K[logging\nrecommender.log + stdout]
+```
+
+![System Architecture Diagram](assets/architecture.png)
 
 ---
 
@@ -10,57 +43,92 @@ VibeFinder 1.0 is a content-based music recommender simulation built for AI110 M
 
 ### Song features used
 
-Each `Song` object carries these fields from `data/songs.csv`:
-
 | Field | Type | Role in scoring |
 | --- | --- | --- |
 | `genre` | string | Primary match signal (+2.0 points) |
 | `mood` | string | Secondary match signal (+1.0 point) |
 | `energy` | float 0–1 | Proximity score (1.0 – \|target – song\|) |
-| `tempo_bpm` | float | Stored; not currently scored |
-| `valence` | float 0–1 | Stored; not currently scored |
-| `danceability` | float 0–1 | Stored; not currently scored |
-| `acousticness` | float 0–1 | Used in OOP `Recommender` for acoustic bonus |
-
-### UserProfile fields
-
-```python
-UserProfile(
-    favorite_genre="lofi",   # string — matched exactly against song.genre
-    favorite_mood="chill",   # string — matched exactly against song.mood
-    target_energy=0.35,      # float 0–1 — used for energy proximity scoring
-    likes_acoustic=True,     # bool — awards +0.5 if song acousticness > 0.5
-)
-```
+| `acousticness` | float 0–1 | Acoustic bonus +0.5 in OOP API |
+| `tempo_bpm`, `valence`, `danceability` | float | Stored; not currently scored |
 
 ### Scoring rule
 
 ```text
 score = 0.0
-if song.genre == user.genre  →  score += 2.0   (genre match)
-if song.mood  == user.mood   →  score += 1.0   (mood match)
-score += 1.0 - |user.energy - song.energy|     (energy proximity)
+if song.genre == user.genre  ->  score += 2.0   (genre match)
+if song.mood  == user.mood   ->  score += 1.0   (mood match)
+score += 1.0 - |user.energy - song.energy|      (energy proximity)
 ```
 
 Max possible score: **4.0** (genre + mood + perfect energy match).
 
-### Ranking rule
+### Confidence scoring
 
-All songs are scored individually, then sorted in descending order. The top `k` songs (default 5) are returned. Ranking is a list-level operation that depends on comparing every song's individual score against the others — it only makes sense once all songs have been scored.
+Before recommendations run, `confidence_score()` returns a 0.0–1.0 value:
+
+- +0.4 if the requested genre exists in the catalog
+- +0.3 if the requested mood exists in the catalog
+- +0.3 weighted by how many songs are within energy +/-0.2 of the target
+
+Scores below 0.5 trigger a logged warning that results may be poor (e.g., unknown genres).
 
 ---
 
-## Data Flow
+## Sample Interactions
 
-```mermaid
-flowchart LR
-    A[User Preferences\ngenre / mood / energy] --> B[load_songs\ndata/songs.csv]
-    B --> C[score_song\nfor each song]
-    C --> D{Genre match?\nMood match?\nEnergy proximity?}
-    D --> E[total_score + reasons list]
-    E --> F[recommend_songs\nsort descending]
-    F --> G[Top K Results\ntitle / score / explanation]
+### 1. High-Energy Pop Fan
+
+**Input:** `{"genre": "pop", "mood": "happy", "energy": 0.9}`
+
+**Output (top 3):**
+
+```text
+Profile: High-Energy Pop Fan
+Confidence: 0.83  (genre 'pop' found (3 songs); mood 'happy' found (5 songs); ...)
+======================================
+  #1  Golden Hour  --  Solar Drift
+       Genre: pop  |  Mood: happy  |  Energy: 0.88
+       Score: 3.98
+       Why:   genre match (pop) | mood match (happy) | energy proximity 0.98
+  #2  Sunrise City  --  Neon Echo
+       Genre: pop  |  Mood: happy  |  Energy: 0.82
+       Score: 3.92
+  #3  Rhythm Highway  --  The Static
+       Genre: pop  |  Mood: happy  |  Energy: 0.76
+       Score: 3.86
 ```
+
+---
+
+### 2. Unknown Genre (cold-start edge case)
+
+**Input:** `{"genre": "hip-hop", "mood": "happy", "energy": 0.8}`
+
+**Output:**
+
+```text
+Profile: ADVERSARIAL: Unknown Genre
+Confidence: 0.45  (genre 'hip-hop' NOT in catalog (cold-start); ...)
+[WARNING] Low confidence (0.45) for profile 'Unknown Genre'
+  #1  Sunrise City  --  Neon Echo
+       Genre: pop  |  Mood: happy  |  Energy: 0.82
+       Score: 1.98
+       Why:   mood match (happy) | energy proximity 0.98
+```
+
+No song gets the +2.0 genre bonus; results degrade to mood + energy only. The confidence score (0.45) flags this automatically.
+
+### 3. Guardrail rejection
+
+**Input:** `{"genre": "pop", "mood": "happy", "energy": 1.5}`
+
+**Output:**
+
+```text
+[SKIPPED] High-Energy Pop Fan: 'energy' must be between 0.0 and 1.0, got 1.5
+```
+
+The invalid input never reaches the recommender.
 
 ---
 
@@ -68,7 +136,7 @@ flowchart LR
 
 ### Setup
 
-1. Create a virtual environment (optional but recommended):
+1. Create and activate a virtual environment (optional but recommended):
 
    ```bash
    python -m venv .venv
@@ -88,19 +156,53 @@ flowchart LR
    python -m src.main
    ```
 
+4. A log file `recommender.log` is written to the project root on each run.
+
 ### Running Tests
 
 ```bash
+# Unit tests (21 cases)
 pytest
+
+# Automated end-to-end test harness (8 cases, prints pass/fail + confidence report)
+python -m tests.test_harness
 ```
 
 ---
 
-## Terminal Output
+## Design Decisions
 
-### Standard Profiles (High-Energy Pop, Chill Lofi, Deep Rock)
+**Why a Reliability/Testing System as the advanced AI feature?**
+The existing scoring engine was deterministic and well-scoped, making it an ideal candidate for systematic reliability testing rather than probabilistic generation. Adding guardrails and confidence scoring makes the system honest about its own limitations — a pattern that scales to any AI system.
 
-![Standard profiles terminal output](standard_profiles.png)
+**Why separate validation from scoring?**
+`validate_preferences` runs before any song is touched, so bad inputs fail fast and cleanly. This mirrors production API design: validate at the boundary, trust internal logic.
+
+**Why confidence scoring?**
+A recommender that silently returns poor results for an unknown genre is more dangerous than one that warns you upfront. The confidence score gives the caller a numeric signal they can act on (e.g., "low confidence — try a neighboring genre").
+
+**Why both OOP and functional APIs?**
+The OOP `Recommender` class is better suited for testing (isolated, injectable) and for future extensions (e.g., a stateful session). The functional API is simpler for scripting and is what `main.py` uses. Both are tested independently.
+
+**Genre weight (2.0) tradeoff:**
+Genre carries 50% of the max score by design — it's the clearest signal a user gives. The downside is genre over-weighting (see Limitations). A future version could make weights configurable.
+
+---
+
+## Testing Summary
+
+| Layer | Tool | Results |
+| --- | --- | --- |
+| Unit tests (OOP + functional + guardrails) | `pytest` | 21/21 passed |
+| End-to-end harness (standard + adversarial + guardrail cases) | `tests/test_harness.py` | 8/8 passed |
+| Average harness confidence | — | 0.75 |
+
+Key findings:
+
+- All 3 standard profiles returned their expected top genre match (pop, lofi, rock).
+- Unknown genre (hip-hop) correctly produced confidence 0.45 and triggered a logged warning.
+- All 3 guardrail cases (out-of-range energy, missing field, empty string) were caught before reaching the recommender.
+- "Deep Rock" exposed catalog underrepresentation: only 2 rock songs, so scores drop sharply from rank #2 onward.
 
 ---
 
@@ -118,38 +220,47 @@ pytest
 | 2 | Empty Hallways (energy 0.30) | 3.95 | 4.90 |
 | 3 | Midnight Coding (energy 0.42) | 3.93 | 4.86 |
 
-Rankings stayed the same here because the top 3 are all genre+mood matches. However, for a profile where no genre match exists (e.g., "hip-hop"), doubling energy weight would promote songs whose only strength is energy proximity, pushing them above mood-matching songs — inflating energy's influence beyond what genre or mood provide.
+Rankings stayed the same here, but for the hip-hop cold-start profile, doubling energy weight would promote high-energy songs above mood-matched ones — inflating energy beyond cultural fit.
 
-**Takeaway:** Doubling energy weight causes the system to over-prioritize intensity over cultural fit. A user asking for "chill hip-hop" might receive high-energy ambient tracks simply because their energy targets align.
+**Takeaway:** Over-weighting energy causes the system to prioritize intensity over genre or mood coherence.
 
-### Experiment 2 — Adversarial profiles (conflicting preferences)
+### Experiment 2 — Adversarial profiles
 
-Two edge-case profiles were tested:
+**"High Energy + Chill Mood" (ambient, chill, 0.95):** No catalog song has both high energy and chill mood. The system gives mood bonus to chill songs but penalizes their energy heavily. Top result: Spacewalk Thoughts (ambient, score ~3.33) — genre match wins despite energy mismatch.
 
-**"High Energy + Chill Mood" (ambient, chill, 0.95):**
-No song in the catalog has both high energy and a chill mood — ambient tracks are chill but low-energy (0.22–0.42). The system gives the mood bonus to chill songs but penalizes their energy heavily. Top result: Midnight Coding (score ~2.47) — a chill lofi song, not ambient — because the mood + partial energy score outweighs the genre bonus from an ambient song that has mismatched energy.
-
-**"Unknown Genre: hip-hop" (hip-hop, happy, 0.8):**
-No song earns the genre bonus (+2.0). Recommendations degrade to mood + energy only. Top result is Rooftop Lights (indie pop, happy, 0.76) — not hip-hop at all, but it matches mood and comes close on energy.
+**"Unknown Genre: hip-hop" (hip-hop, happy, 0.8):** No genre bonus fires. Top result: Sunrise City (pop, happy) because mood + energy score outweighs everything else. Confidence: 0.45.
 
 ---
 
 ## Limitations and Bias
 
-- **Genre over-weighting:** Genre accounts for up to 50% of the max score. A genre-matched song with the wrong mood will almost always outrank a mood-matched song of a different genre.
-- **Filter bubble:** Content-based scoring recommends "more of the same." A pop fan will rarely discover jazz even if the energy and mood match perfectly.
-- **No collaborative signal:** The system is blind to what other listeners enjoy. It cannot surface cross-genre gems (e.g., "jazz fans who also love certain ambient artists").
-- **Cold-start for unknown genres:** If a user's preferred genre is not in the catalog, the genre bonus never fires and recommendation quality drops significantly.
-- **Single-point preferences:** A user's energy preference is one number. Real listeners shift between moods — a morning study session and an evening workout need very different scores.
+- **Genre over-weighting:** Genre is 50% of the max score. A genre-matched song with wrong mood outranks a mood-matched song of a different genre.
+- **Filter bubble:** No diversity injection; top-5 results cluster around one genre.
+- **No collaborative signal:** Cannot discover cross-genre patterns or socially validated gems.
+- **Cold-start for unknown genres:** Genre bonus never fires; confidence score flags this.
+- **Single-point preferences:** Real listeners shift moods; a single energy target cannot model a morning study + evening workout user.
 
 See [model_card.md](model_card.md) for the full bias and evaluation analysis.
 
 ---
 
+## Demo Walkthrough
+
+> **Loom video link — https://www.loom.com/share/c5cfdbb99d1c4ddfa82c7bd2164a49e6**
+
+---
+
+## Portfolio
+
+**GitHub:** [github.com/Nishanth-Raju/Applied-AI-MusicRecommenderSimulation-Project](https://github.com/Nishanth-Raju/Applied-AI-MusicRecommenderSimulation-Project)
+
+**What this project says about me as an AI engineer:**
+I care about honesty in AI systems as much as I care about capability. It's easy to build something that returns an answer — what's harder, and more important, is building something that tells you when it shouldn't be trusted. Adding confidence scoring and guardrails to VibeFinder wasn't a feature request; it was a design principle. I believe every AI output should come with a signal about how reliable it is, and this project is my attempt to build that from scratch. That instinct — to make AI systems transparent about their own limits — is something I want to carry into every system I build.
+
+---
+
 ## Reflection
 
-Read and complete [model_card.md](model_card.md) and [reflection.md](reflection.md).
+VibeFinder 1.0 made the reliability gap in AI systems concrete. The Module 3 recommender returned results confidently even when the catalog had nothing useful — an "unknown genre" user got pop recommendations with no warning. Adding confidence scoring and guardrails made the system honest: it now tells you when it's likely to fail, rather than failing silently.
 
-Building this recommender made the logic behind real platforms feel tangible. What Spotify does with millions of users and tracks is, at its core, the same weighted comparison — just with learned weights instead of hand-written rules, and collaborative signals layered on top of content features.
-
-The most surprising finding was how quickly the genre weight created bias. Because genre is worth 2 points, the system confidently recommends a song with the wrong mood just because the genre matched. Real platforms spend enormous resources tuning these weights through live A/B tests — a reminder that recommender fairness is as much a design problem as a machine learning one.
+The most transferable lesson: validation and confidence signaling are not optional polish — they are what separates a prototype from a trustworthy system. Real recommenders at Spotify or Netflix have entire teams dedicated to measuring and communicating result quality. The confidence score in this project is a one-number version of that same idea.
